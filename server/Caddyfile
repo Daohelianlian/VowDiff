@@ -1,0 +1,40 @@
+{
+	admin off
+	auto_https disable_redirects
+	skip_install_trust
+	storage file_system C:/ProgramData/VowDiff/gateway/data
+
+	log default {
+		output file C:/ProgramData/VowDiff/gateway/logs/caddy.log {
+			roll_size 5MiB
+			roll_keep 3
+		}
+	}
+
+	servers {
+		protocols h1 h2
+	}
+}
+
+https://vowdiff.daohelianlian.online {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:4318
+	}
+
+	@demo {
+		method GET
+		path /demo/manifest.json /demo/photos/wedding-garden.jpg
+	}
+	handle @demo {
+		reverse_proxy 127.0.0.1:4318
+	}
+	handle {
+		respond 404
+	}
+}

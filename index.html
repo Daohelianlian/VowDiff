@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f4f1" />
+    <script>
+      try {
+        if (localStorage.getItem('vowdiff.theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="/src/assets/vowdiff-mark.png" />
+    <title>VowDiff · 婚纱照审阅</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

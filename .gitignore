@@ -1,0 +1,11 @@
+# Local environment files
+.env
+.env.*
+!.env.example
+!.env.production
+!.env.release.example
+!.env.release.ssh.example
+node_modules/
+dist/
+/tmp/
+/dhll.pub
