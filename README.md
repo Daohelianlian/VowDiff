@@ -57,9 +57,26 @@ Node 以单实例运行。相册写入按相册排队，清单成功写入 COS �
 
 API 以 `vowdiff` 账户运行，由 systemd 开机启动。可用 `systemctl status vowdiff.service` 检查状态，或用 `sudo journalctl -u vowdiff.service -n 100` 查看日志。更新后端时保留服务环境文件及会话目录，并使用 Linux 对应架构的 `sharp` 运行时。仓库内的 Windows 安装脚本适用于历史部署。
 
-域名证书有效至 **2027 年 3 月 15 日**（新加坡时间）。续签时为 `vowdiff.daohelianlian.online` 重新完成 DNS 验证，将续签的证书链和私钥部署到 `/etc/caddy/vowdiff-domain-tls/`，验证 Caddy 配置后重载服务，再检查 `8443` 的证书和 API。
-
 本地 SSH 配置保存在 `.env.release.ssh.local`，可从 `.env.release.ssh.example` 复制。选择 SSH 密码或私钥文件作为登录凭证，首次连接或服务器重装后，核对 SSH 主机指纹。南京桶的相册与云盘凭证保存在服务器的 `/etc/vowdiff/service.env`，需要读写项目对象并删除 `album-annotations/vowdiff/drive/files/*` 下的文件。[COS API 授权说明](https://cloud.tencent.com/document/product/436/31923)
+
+### 证书续签
+
+当前证书有效至 **2027 年 3 月 15 日**（新加坡时间），Certbot 证书名为 `vowdiff-124-domain`，文件位于 `/etc/letsencrypt/live/vowdiff-124-domain/`。DNSPod 自动续期暂缓，`vowdiff-domain-renew.timer` 处于禁用状态。
+
+在续签窗口运行 Certbot。命令等待 DNS-01 验证时，另开终端读取 `/var/lib/vowdiff-domain-acme/pending.json`，确认是本次生成的新记录，再到 DNSPod 添加 `_acme-challenge.vowdiff.daohelianlian.online` 的 TXT。
+
+~~~bash
+sudo /opt/app-stack/certbot/bin/certbot renew --cert-name vowdiff-124-domain --no-random-sleep-on-renew
+~~~
+
+签发成功后，运行证书安装脚本。脚本会核对域名和密钥，加载新证书并复测 API。
+
+~~~bash
+sudo env RENEWED_LINEAGE=/etc/letsencrypt/live/vowdiff-124-domain /usr/local/libexec/vowdiff-install-renewed-certificate
+curl -i https://vowdiff.daohelianlian.online:8443/api/session
+~~~
+
+公网检查会验证 TLS。未携带会话时，`GET /api/session` 应返回 HTTP 401。
 
 ## COS 前端发布
 
